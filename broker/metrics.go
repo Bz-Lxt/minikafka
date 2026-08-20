@@ -39,9 +39,7 @@ func newMetrics() *Metrics {
 
 func (m *Metrics) AddProduce(n uint64) {
 	m.produce.Add(n)
-	m.mu.Lock()
 	m.produceSeen += n
-	m.mu.Unlock()
 }
 func (m *Metrics) AddConsume(n uint64) { m.consume.Add(n) }
 
