@@ -14,6 +14,10 @@ var (
 	ErrCorrupt    = errors.New("corrupt wal record")
 )
 
+// decodeBuf is reused across Decode calls to avoid allocating a fresh payload
+// slice for every record on the hot read path.
+var decodeBuf []byte
+
 // Record is one WAL entry. Offset is assigned by the log before encode.
 type Record struct {
 	Offset    int64
@@ -61,7 +65,12 @@ func Decode(r io.Reader) (rec Record, n int, err error) {
 	if size < 21 || size > 32*1024*1024 {
 		return Record{}, 8, ErrCorrupt
 	}
-	payload := make([]byte, size)
+	if int(size) > cap(decodeBuf) {
+		decodeBuf = make([]byte, size)
+	} else {
+		decodeBuf = decodeBuf[:size]
+	}
+	payload := decodeBuf
 	got2, err := io.ReadFull(r, payload)
 	if err != nil {
 		return Record{}, 8 + got2, ErrIncomplete
