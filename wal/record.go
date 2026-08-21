@@ -87,12 +87,12 @@ func Decode(r io.Reader) (rec Record, n int, err error) {
 	if 21+keyLen+4 > size {
 		return Record{}, 8 + int(size), ErrCorrupt
 	}
-	rec.Key = append([]byte(nil), payload[21:21+keyLen]...)
+	rec.Key = payload[21 : 21+keyLen]
 	valOff := 21 + keyLen
 	valLen := binary.BigEndian.Uint32(payload[valOff : valOff+4])
 	if valOff+4+valLen != size {
 		return Record{}, 8 + int(size), ErrCorrupt
 	}
-	rec.Value = append([]byte(nil), payload[valOff+4:]...)
+	rec.Value = payload[valOff+4:]
 	return rec, 8 + int(size), nil
 }
